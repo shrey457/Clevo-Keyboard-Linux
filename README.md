@@ -27,7 +27,7 @@ This repository provides a **fully refactored, modern Linux Kernel 7.3+ driver s
 
 ---
 
-## ⚡ Key Highlights
+##  Key Highlights
 
 - **Linux Kernel 7.3+ Native**: Refactored to standard `platform_driver` with ACPI device ID matching (`CLV0001:00`) and ACPICA notification handlers.
 - **Direct Physical Fn-Key Control**: Physical keyboard hotkeys (`Fn + /`, `Fn + *`, `Fn + -`, `Fn + +`) control lighting directly in hardware with zero lag.
@@ -44,7 +44,7 @@ This repository provides a **fully refactored, modern Linux Kernel 7.3+ driver s
 
 ---
 
-## 💻 Hardware Compatibility
+##  Hardware Compatibility
 
 Tested and verified on:
 - **Acer Aspire 7 Series** (e.g., A715-79G Clevo base with Intel Core 5 / Core i7 & RTX series)
