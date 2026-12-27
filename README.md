@@ -29,6 +29,14 @@ This project fixes that with two pieces working together:
 
 ---
 
+## Preview
+
+<p align="center">
+  <img src="screenshot.png" alt="Clevo Keyboard Backlight Control running on Ubuntu with GNOME dock icon" width="820" />
+</p>
+
+---
+
 ## Highlights
 
 - **Tiny & Instant**: Built in **pure C + GTK4**—no Python, no Electron, no heavy runtime. Opens in milliseconds and barely uses any memory.
@@ -43,7 +51,7 @@ This project fixes that with two pieces working together:
 ## Will It Work on My Laptop?
 
 This works on laptops using **Clevo** or **Uniwill** motherboards, including:
-- **Acer Aspire 7** series (e.g., A715-79G Clevo base)
+- **Acer Aspire 7** series (e.g., A715-79G Clevo base) — **✅ Tested & verified** *(built and tested daily on this laptop)*
 - **Clevo** chassis (`NH50`, `NH55`, `NH58`, `NP50`, `PB50`, `PB51`, `PB71`, `PC50`, `PC70`, `PD50`, `PD70`, `X170`, etc.)
 - **TUXEDO Computers** (Polaris, Stellaris, Aura, Pulse, InfinityBook)
 - **Sager, Schenker XMG, & NovaCustom** laptops
