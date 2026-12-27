@@ -159,7 +159,7 @@ udevadm trigger 2>/dev/null || true
 # 9. Build & Install Native C/GTK4 Application and Desktop Launcher
 echo "[*] Installing Clevo Keyboard Control (native C/GTK4)..."
 if [ -f "$SCRIPT_DIR/clevo-keyboard-gui.c" ] && command -v gcc >/dev/null 2>&1 && pkg-config --exists gtk4 2>/dev/null; then
-  echo "    Compiling native C11/GTK4 binary..."
+  echo "    Compiling native C/GTK4 binary..."
   make -C "$SCRIPT_DIR" gui
   strip "$SCRIPT_DIR/clevo-keyboard-gui" 2>/dev/null || true
   cp -f "$SCRIPT_DIR/clevo-keyboard-gui" /usr/local/bin/clevo-keyboard-gui

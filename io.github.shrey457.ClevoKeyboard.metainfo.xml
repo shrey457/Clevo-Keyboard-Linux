@@ -12,7 +12,7 @@
 
   <description>
     <p>
-      Native C11 and GTK4 keyboard backlight controller with Linux Kernel 7.3+ DKMS
+      Native C and GTK4 keyboard backlight controller with Linux Kernel 7.3+ DKMS
       driver support for Clevo, Tuxedo, Acer, and Sager backlit laptops.
     </p>
     <ul>
@@ -38,7 +38,7 @@
   <releases>
     <release version="1.1.0" date="2026-12-27">
       <description>
-        <p>Rewrote GUI in pure C11/GTK4 (~51 KB binary), added Adwaita-inspired RGB keyboard icon, fixed Ubuntu/Wayland dock icon matching, and improved clean uninstallation.</p>
+        <p>Rewrote GUI in pure C/GTK4 (~51 KB binary), added Adwaita-inspired RGB keyboard icon, fixed Ubuntu/Wayland dock icon matching, and improved clean uninstallation.</p>
       </description>
     </release>
   </releases>

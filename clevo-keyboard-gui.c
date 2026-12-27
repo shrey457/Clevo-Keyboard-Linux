@@ -1,5 +1,5 @@
 /*
- * Clevo Keyboard Backlight Control (Native C11 / GTK4 Edition)
+ * Clevo Keyboard Backlight Control (Native C / GTK4 Edition)
  * Fast, lightweight controller for Clevo, Acer, Tuxedo, and OEM laptops on Linux.
  * Works across GNOME, KDE Plasma, Cinnamon, XFCE, MATE, LXQt, Sway, and Hyprland
  * (both Wayland and X11) with zero Python and zero Libadwaita dependency.

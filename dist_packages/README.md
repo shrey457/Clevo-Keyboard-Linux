@@ -13,7 +13,7 @@ Pre-built native packages and binaries supporting Linux Kernel 7.3+ across **GNO
 | **Universal Native Binary (`x86_64`)** | `dist_packages/standalone/clevo-keyboard-gui` | `./dist_packages/standalone/clevo-keyboard-gui` |
 
 ## Highlights
-- **Pure C11 + GTK4 (~51 KB stripped binary)** — zero Python, zero PyQt6, zero Libadwaita.
+- **Pure C + GTK4 (~51 KB stripped binary)** — zero Python, zero PyQt6, zero Libadwaita.
 - **Cross-DE Dark/Light Theme Support** — detects system color scheme via XDG Desktop Portal.
 - **15 Authentic Clevo OEM Colors + `#RRGGBB` CLI Support** — strict Mode `0` static lighting & brightness control.
 - **Clean Uninstallation** — turns off backlight LEDs, unloads all 5 kernel modules, removes DKMS entries/configs/udev rules, and refreshes icon/desktop caches.

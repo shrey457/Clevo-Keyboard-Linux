@@ -9,6 +9,6 @@ Maintainer: Shreyash <https://github.com/shrey457>
 Homepage: https://github.com/shrey457/Clevo-Keyboard-Linux
 Architecture: amd64
 Description: Keyboard driver & native C GUI for Clevo and TUXEDO notebooks
- Keyboard, keyboard backlight driver, and lightweight native C11/GTK4
+ Keyboard, keyboard backlight driver, and lightweight native C/GTK4
  control GUI for Clevo and TUXEDO laptops (GNOME, KDE, Cinnamon, XFCE).
  Meant for the DKMS framework.
