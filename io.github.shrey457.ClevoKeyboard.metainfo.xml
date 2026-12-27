@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.shrey457.ClevoKeyboard</id>
+  <name>Clevo Keyboard Backlight</name>
+  <summary>Control RGB keyboard lighting, colors, and brightness on Clevo laptops</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <developer id="io.github.shrey457">
+    <name>Shreyash</name>
+  </developer>
+
+  <description>
+    <p>
+      Native C11 and GTK4 keyboard backlight controller with Linux Kernel 7.3+ DKMS
+      driver support for Clevo, Tuxedo, Acer, and Sager backlit laptops.
+    </p>
+    <ul>
+      <li>15 standard OEM colors with brightness control and instant power toggle</li>
+      <li>Real-time sync with physical Fn keyboard hotkeys</li>
+      <li>Adapts to light and dark themes across GNOME, KDE Plasma, Cinnamon, XFCE, and Wayland compositors</li>
+      <li>Zero-GUI CLI fast path for scripting and custom shortcuts</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.shrey457.ClevoKeyboard.desktop</launchable>
+  <icon type="stock">io.github.shrey457.ClevoKeyboard</icon>
+
+  <url type="homepage">https://github.com/shrey457/Clevo-Keyboard-Linux</url>
+  <url type="bugtracker">https://github.com/shrey457/Clevo-Keyboard-Linux/issues</url>
+
+  <categories>
+    <category>Settings</category>
+    <category>HardwareSettings</category>
+    <category>Utility</category>
+  </categories>
+
+  <releases>
+    <release version="1.1.0" date="2026-12-27">
+      <description>
+        <p>Rewrote GUI in pure C11/GTK4 (~51 KB binary), added Adwaita-inspired RGB keyboard icon, fixed Ubuntu/Wayland dock icon matching, and improved clean uninstallation.</p>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1" />
+</component>

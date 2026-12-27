@@ -4,61 +4,57 @@
 
 # Clevo Keyboard Backlight Control for Linux
 
-**Modern Linux Kernel 7.3+ driver suite & native desktop control center for Clevo, Tuxedo, Acer, and Sager RGB backlit keyboards.**
+**Linux Kernel 7.3+ DKMS driver suite & ultra-lightweight native C11/GTK4 controller (~51 KB) for Clevo, Tuxedo, Acer, and Sager RGB backlit keyboards.**
 
 [![Linux Kernel](https://img.shields.io/badge/Kernel-7.3%2B%20%7C%206.x-brightgreen.svg?logo=linux&logoColor=white)](https://kernel.org)
-[![Ubuntu / Debian](https://img.shields.io/badge/Ubuntu%20%2F%20Debian-26.10%20%7C%2024.04%20LTS-orange.svg?logo=ubuntu&logoColor=white)](dist_packages/deb/)
-[![Fedora / RHEL](https://img.shields.io/badge/Fedora%20%2F%20RHEL-40%2B%20%7C%209%2B-blue.svg?logo=fedora&logoColor=white)](dist_packages/rpm/)
-[![Arch Linux](https://img.shields.io/badge/Arch%20Linux-PKGBUILD%20Ready-1793d1.svg?logo=archlinux&logoColor=white)](dist_packages/arch/)
-[![Hardware Safe](https://img.shields.io/badge/Hardware-100%25%20Brick--Safe-success.svg)](#-safety--hardware-adherence)
-[![License](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE)
+[![Ubuntu / Debian / Mint](https://img.shields.io/badge/Ubuntu%20%2F%20Debian%20%2F%20Mint-24.04%20%7C%2026.10-orange.svg?logo=ubuntu&logoColor=white)](dist_packages/deb/)
+[![Fedora / RHEL / openSUSE](https://img.shields.io/badge/Fedora%20%2F%20RHEL%20%2F%20openSUSE-40%2B%20%7C%209%2B-blue.svg?logo=fedora&logoColor=white)](dist_packages/rpm/)
+[![Arch Linux](https://img.shields.io/badge/Arch%20Linux-PKGBUILD-1793d1.svg?logo=archlinux&logoColor=white)](dist_packages/arch/)
+[![Pure C11 + GTK4](https://img.shields.io/badge/GUI-C11%20%2B%20GTK4%20(~51%20KB)-4a86cf.svg)](clevo-keyboard-gui.c)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-[Quick Start](#-quick-start) • [Distro Packages](#-pre-built-distro-packages) • [Hardware Hotkeys](#-physical-keyboard-shortcuts) • [GUI & Shortcuts](#-desktop-gui--in-app-shortcuts) • [CLI Control](#-command-line-interface-cli) • [Architecture](#-technical-architecture-kernel-73-fix)
+[Install](#-install) • [Features](#-features) • [Hardware Compatibility](#-hardware-compatibility) • [Shortcuts & CLI](#-shortcuts--cli) • [Build from Source](#-build-from-source) • [Uninstall](#-uninstall) • [Kernel 7.3+ Fix](#-technical-notes-kernel-73-fix)
 
 </div>
 
 ---
 
-##  Overview
+## Why This Exists
 
-Modern Linux kernels (starting with 6.2 and completely enforced in Kernel 7.3+) removed legacy ACPI driver interfaces (`struct acpi_driver` and `module_acpi_driver`), breaking existing Clevo/Tuxedo backlight modules across modern distributions such as Ubuntu 26.10+, Fedora 41+, and Arch Linux.
+Linux Kernel 6.2 deprecated and **Kernel 7.3+ removed** legacy ACPI driver interfaces (`struct acpi_driver` / `module_acpi_driver`), breaking older `tuxedo-keyboard` / `clevo-keyboard` drivers on Ubuntu 26.10+, Fedora 41+, and Arch Linux.
 
-This repository provides a **fully refactored, modern Linux Kernel 7.3+ driver suite** coupled with a **lightweight, native Qt6 desktop application** and **pre-built packages for all major Linux distributions**.
-
----
-
-##  Key Highlights
-
-- **Linux Kernel 7.3+ Native**: Refactored to standard `platform_driver` with ACPI device ID matching (`CLV0001:00`) and ACPICA notification handlers.
-- **Direct Physical Fn-Key Control**: Physical keyboard hotkeys (`Fn + /`, `Fn + *`, `Fn + -`, `Fn + +`) control lighting directly in hardware with zero lag.
-- **Native Adaptive GUI**:
-  - Automatically matches system dark & light color palettes (KDE Breeze, GNOME Adwaita, XFCE).
-  - Maximizable, responsive chiclet keyboard visualizer with live underglow bloom.
-  - Symmetrical 15 authentic OEM color grid (Blue, Red, Green, Cyan, White, Lime, Aqua, etc.).
-  - Smooth 0%–100% brightness control with quick presets.
-  - 100% FreeDesktop symbolic monochrome tray icon that adapts to your panel theme color.
-  - In-app keyboard hotkeys (`Space`, `1-9`, `↑/↓`, `C`, `Esc`).
-  - Real-time hardware synchronization: GUI updates live if physical Fn-keys are pressed.
-- **Hardware Safe**: Strictly operates within factory OEM specifications (Mode 0 static lighting and standard brightness). Does **not** execute arbitrary EC register writes or unsupported modes.
-- **Universal Packaging**: Ready-to-install `.deb` (Debian/Ubuntu), `.rpm` (Fedora/RHEL/openSUSE), Arch `PKGBUILD`, and standalone Linux executable.
+This repo pairs a **modern Kernel 7.3+ `platform_driver` port** with a **single-file pure C11 + GTK4 app** that compiles down to a **~51 KB stripped binary**—no Python, no PyQt6, no Libadwaita, no Electron.
 
 ---
 
-##  Hardware Compatibility
+## Features
 
-Tested and verified on:
-- **Acer Aspire 7 Series** (e.g., A715-79G Clevo base with Intel Core 5 / Core i7 & RTX series)
-- **Clevo Chassis** (NH50, NH55, NH58, NP50, PB50, PB51, PB71, PC50, PC70, PD50, PD70, X170, etc.)
-- **TUXEDO Computers** (Polaris, Stellaris, Aura, Pulse, InfinityBook)
-- **Sager, Schenker XMG, & NovaCustom** laptops utilizing Clevo/Uniwill motherboards
+- **Tiny & Fast Native C11 + GTK4 App**: Instant startup, minimal RAM footprint, single source file ([`clevo-keyboard-gui.c`](clevo-keyboard-gui.c)).
+- **Works Across Desktop Environments**: Runs natively on **GNOME, KDE Plasma, Cinnamon, XFCE, MATE, LXQt, Sway, and Hyprland** (Wayland & X11). Auto-detects dark/light mode via the XDG Desktop Portal.
+- **Real-Time Hardware Sync**: Event-driven `GFileMonitor` watches `sysfs` for physical `Fn`-key changes (with a `1000 ms` fallback poll paused when hidden/minimized).
+- **Smooth & Safe Hardware Control**:
+  - `30 ms` slider write coalescing (avoids flooding ACPI/EC while dragging).
+  - Cached `kbd_backlight_mode` check (skips redundant Mode `0` writes).
+  - Strict OEM Mode `0` static lighting only (no experimental EC writes or unsupported effects).
+  - Supports both RGB (`rgb:kbd_backlight*`) and white-only (`white:kbd_backlight`) keyboards with rounded scaling.
+- **Zero-GUI CLI Fast Path**: `--status`, `--color`, `--brightness`, `--on`, and `--off` run pure POSIX file I/O *before* initializing GTK. Optional `-DCLI_ONLY` build (`~25 KB`).
+- **Native Wayland Dock Icon**: Proper reverse-DNS `io.github.shrey457.ClevoKeyboard` desktop entry + icon caching, using a crisp Adwaita-inspired RGB keyboard icon ([`clevo-keyboard.svg`](clevo-keyboard.svg)).
 
 ---
 
-##  Quick Start
+## Install
 
-### 1-Step Automated Installer (Recommended)
+### Option 1: Pre-built Package (Fastest)
 
-Clone the repository and run the automated installer:
+| Distribution | Command |
+|---|---|
+| **Ubuntu / Debian / Pop!_OS / Mint** | `sudo apt install ./dist_packages/deb/clevo-keyboard-1.1.0.deb` |
+| **Fedora / RHEL / CentOS** | `sudo dnf install ./dist_packages/rpm/clevo-keyboard-1.1.0-1.x86_64.rpm` |
+| **openSUSE** | `sudo zypper install ./dist_packages/rpm/clevo-keyboard-1.1.0-1.x86_64.rpm` |
+| **Arch Linux / Manjaro** | `cd dist_packages/arch && makepkg -si` |
+| **Standalone binary (`x86_64`)** | `./dist_packages/standalone/clevo-keyboard-gui` |
+
+### Option 2: Automated Installer Script
 
 ```bash
 git clone https://github.com/shrey457/Clevo-Keyboard-Linux.git
@@ -66,150 +62,113 @@ cd Clevo-Keyboard-Linux
 sudo ./kb.sh
 ```
 
-The script automatically:
-1. Detects your running kernel (`7.3+` or `6.x`) and compiler headers.
-2. Registers and builds the DKMS modules for automatic recompilation across kernel upgrades.
-3. Sets up non-root `udev` permissions (`/etc/udev/rules.d/99-clevo-backlight.rules`) so you never need `sudo` to adjust lighting.
-4. Installs the GUI app, icons, desktop launcher, and modprobe configuration.
-
 > [!TIP]
-> After first install, a quick system reboot ensures the kernel unbinds legacy resident ACPI tables and connects the new EC event router.
+> After first install, reboot once if your firmware hasn't bound the new ACPI handler yet. Non-root access is configured automatically via [`99-clevo-backlight.rules`](99-clevo-backlight.rules).
 
 ---
 
-##  Pre-Built Distro Packages
+## Hardware Compatibility
 
-Pre-compiled packages with complete DKMS sources, desktop integration, udev rules, and icons are available in [`dist_packages/`](dist_packages/):
-
-| Distribution / Target | Package | Installation Command |
-|---|---|---|
-| **Ubuntu / Debian / Pop!_OS / Mint** | [clevo-keyboard-1.0.0.deb](dist_packages/deb/clevo-keyboard-1.0.0.deb) | `sudo apt install ./dist_packages/deb/clevo-keyboard-1.0.0.deb` |
-| **Fedora / RHEL / CentOS** | [clevo-keyboard-1.0.0-1.noarch.rpm](dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm) | `sudo dnf install ./dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm` |
-| **openSUSE** | [clevo-keyboard-1.0.0-1.noarch.rpm](dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm) | `sudo zypper install ./dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm` |
-| **Arch Linux / Manjaro** | [PKGBUILD](dist_packages/arch/PKGBUILD) | `cd dist_packages/arch && makepkg -si` |
-| **Universal Standalone Binary** | [clevo-keyboard-gui](dist_packages/standalone/clevo-keyboard-gui) | `./dist_packages/standalone/clevo-keyboard-gui` |
+- **Acer Aspire 7 Series** (e.g., A715-79G Clevo base)
+- **Clevo Chassis** (NH50, NH55, NH58, NP50, PB50, PB51, PB71, PC50, PC70, PD50, PD70, X170, etc.)
+- **TUXEDO Computers** (Polaris, Stellaris, Aura, Pulse, InfinityBook)
+- **Sager, Schenker XMG, & NovaCustom** laptops using Clevo/Uniwill motherboards
 
 ---
 
-##  Physical Keyboard Shortcuts
+## Shortcuts & CLI
 
-The kernel module handles physical function keys directly in kernel space:
+### Physical Laptop Hotkeys (Handled in Kernel)
 
-| Physical Hotkey | Action | Behavior |
-|---|---|---|
-| <kbd>Fn</kbd> + <kbd>/</kbd> | **Cycle Color** | Cycles through all 15 authentic Clevo colors sequentially |
-| <kbd>Fn</kbd> + <kbd>*</kbd> | **Toggle Power** | Toggles keyboard backlight On / Off (restores previous brightness) |
-| <kbd>Fn</kbd> + <kbd>-</kbd> | **Brightness Down** | Decreases brightness in smooth 20% steps |
-| <kbd>Fn</kbd> + <kbd>+</kbd> | **Brightness Up** | Increases brightness in smooth 20% steps |
-
----
-
-##  Desktop GUI & In-App Shortcuts
-
-Launch the control center from your application menu (**Clevo Keyboard Backlight**) or via terminal:
-
-```bash
-clevo-keyboard-gui
-```
+| Hotkey | Action |
+|---|---|
+| <kbd>Fn</kbd> + <kbd>/</kbd> | Cycle through the 15 standard OEM colors |
+| <kbd>Fn</kbd> + <kbd>*</kbd> | Toggle backlight On / Off (restores previous brightness) |
+| <kbd>Fn</kbd> + <kbd>-</kbd> / <kbd>+</kbd> | Step brightness down / up (20% steps) |
 
 ### In-App Keyboard Shortcuts
 
-When the application window is focused:
-
-| Shortcut | Function |
+| Shortcut | Action |
 |---|---|
 | <kbd>Space</kbd> or <kbd>0</kbd> | Toggle backlight On / Off |
-| <kbd>↑</kbd> / <kbd>+</kbd> | Increase brightness (+10%) |
-| <kbd>↓</kbd> / <kbd>-</kbd> | Decrease brightness (-10%) |
-| <kbd>1</kbd> – <kbd>9</kbd> | Direct select colors 1 through 9 |
+| <kbd>↑</kbd> / <kbd>→</kbd> / <kbd>+</kbd> / <kbd>=</kbd> | Increase brightness (+26, ~10%) |
+| <kbd>↓</kbd> / <kbd>←</kbd> / <kbd>-</kbd> | Decrease brightness (-26, ~10%) |
 | <kbd>C</kbd> | Cycle to next color |
-| <kbd>Esc</kbd> | Minimize window to system tray |
+| <kbd>Esc</kbd> or <kbd>Ctrl</kbd> + <kbd>Q</kbd> | Close window (leaves backlight as-is) |
 
----
-
-##  Command Line Interface (CLI)
-
-The application includes a built-in CLI for scripts, desktop hotkeys, and automated cron schedules:
+### Command Line Interface
 
 ```bash
-# Query active hardware state
-clevo-keyboard-gui --status
-
-# Set a color by standard OEM name
-clevo-keyboard-gui --color cyan
-clevo-keyboard-gui --color red
-clevo-keyboard-gui --color white
-
-# Set brightness level (0 to 255)
-clevo-keyboard-gui --brightness 200
-
-# Power control
-clevo-keyboard-gui --on
-clevo-keyboard-gui --off
-
-# Start minimized to system tray on login
-clevo-keyboard-gui --tray &
+clevo-keyboard-gui --status               # Check driver, device, brightness, color
+clevo-keyboard-gui --color cyan           # Named OEM color
+clevo-keyboard-gui --color "#ff6600"      # Custom #RRGGBB hex
+clevo-keyboard-gui --brightness 200       # Clamped to 0..255
+clevo-keyboard-gui --on                   # Turn on (optional --brightness N)
+clevo-keyboard-gui --off                  # Turn off
 ```
 
-### Authentic OEM Color Names
-`blue`, `red`, `magenta`, `green`, `cyan`, `yellow`, `white`, `orange`, `skyblue`, `lime`, `pink`, `aqua`, `amber`, `violet`, `crimson`
+Available color names: `blue`, `red`, `magenta`, `green`, `cyan`, `yellow`, `white`, `orange`, `skyblue`, `limegreen`, `pink`, `aquamint`, `ambergold`, `violet`, `crimson`.
 
 ---
 
-##  Technical Architecture (Kernel 7.3+ Fix)
-
-### The Problem
-Upstream Linux Kernel 7.3 completely removed:
-- `struct acpi_driver`
-- `module_acpi_driver()`
-- Direct ACPICA device binding methods
-
-Attempting to compile previous versions of `tuxedo-keyboard` or `clevo-keyboard` on Kernel 7.3 resulted in fatal compiler errors (`unknown type name ‘struct acpi_driver’`).
-
-### The Solution
-1. **Platform Driver Migration (`src/clevo_acpi.c`)**:
-   Rebuilt as a standard Linux `platform_driver` bound via `.acpi_match_table` matching ACPI hardware ID `CLV0001:00`.
-2. **ACPICA Notify Installation**:
-   Registered via `acpi_dev_install_notify_handler(adev, ACPI_ALL_NOTIFY, clevo_acpi_notify_handler, adev)`.
-3. **Direct Hardware Brightness Stepping (`src/clevo_keyboard.h`)**:
-   Implemented `clevo_keyboard_step_brightness(int delta)` and `clevo_keyboard_toggle_brightness()` directly within the kernel hotkey event dispatcher. Physical key events update the EC immediately and notify sysfs userspace listeners via `led_classdev_notify_brightness_hw_changed()`.
-4. **Universal DMI Override**:
-   Enabled `force_load=1` by default in `src/tuxedo_keyboard.c`, allowing the module to attach to generic Acer, Sager, and OEM Clevo motherboards without requiring manual DMI table patches.
-
----
-
-##  Safety & Hardware Adherence
-
-- **100% Brick-Safe**: Only sends standard color and brightness commands through Linux SysFS nodes (`/sys/class/leds/rgb:kbd_backlight/`).
-- **No Experimental Modes**: Breath mode and unsupported raw registers have been excluded to preserve hardware integrity across all Clevo motherboard revisions.
-- **Zero Background Overhead**: The GUI uses event-driven Qt with a lightweight 400ms polling timer checking standard sysfs attributes only. Uses 0% idle CPU and ~25MB memory.
-
----
-
-##  Uninstallation
-
-To cleanly remove the driver and application:
+## Build from Source
 
 ```bash
+# Ubuntu / Debian / Linux Mint / Pop!_OS
+sudo apt install build-essential pkg-config libgtk-4-dev
+
+# Fedora / RHEL / CentOS
+sudo dnf install gcc make pkgconf-pkg-config gtk4-devel
+
+# Arch Linux / Manjaro
+sudo pacman -S gcc pkgconf gtk4
+
+# openSUSE
+sudo zypper in gcc make pkg-config gtk4-devel
+```
+
+```bash
+make gui       # Build GUI + CLI binary (./clevo-keyboard-gui)
+make gui-cli   # Build zero-GUI CLI-only binary (./clevo-keyboard-ctl)
+make all       # Build Linux kernel modules
+make dist      # Rebuild .deb, .rpm, standalone binary, and sync Arch files
+```
+
+---
+
+## Uninstall
+
+Uninstalling cleanly shuts off the backlight LEDs, unloads all 5 kernel modules (`tuxedo_io`, `uniwill_wmi`, `clevo_wmi`, `clevo_acpi`, `tuxedo_keyboard`), removes DKMS registrations, deletes autoload/modprobe/udev/desktop files, and refreshes system caches:
+
+```bash
+# Ubuntu / Debian / Mint
+sudo apt remove --purge clevo-keyboard
+
+# Fedora / openSUSE
+sudo dnf remove clevo-keyboard
+
+# Arch Linux
+sudo pacman -R clevo-keyboard-dkms
+
+# If installed via kb.sh
 sudo ./kb.sh --uninstall
 ```
 
-Or if installed via package manager:
-```bash
-# Ubuntu / Debian
-sudo apt remove tuxedo-keyboard
+---
 
-# Fedora
-sudo dnf remove tuxedo-keyboard
+## Technical Notes (Kernel 7.3+ Fix)
 
-# Arch Linux
-sudo pacman -R tuxedo-keyboard-dkms
-```
+1. **Platform Driver Migration ([`src/clevo_acpi.c`](src/clevo_acpi.c))**: Migrated from removed `struct acpi_driver` to `platform_driver` with `.acpi_match_table` (`CLV0001:00`) and `acpi_dev_install_notify_handler()`.
+2. **Direct Hotkey Stepping ([`src/clevo_keyboard.h`](src/clevo_keyboard.h))**: Added `clevo_keyboard_step_brightness()` and `clevo_keyboard_toggle_brightness()` directly in the kernel event dispatcher.
+3. **Memory & Safety Fixes**:
+   - Freed unused ACPI return buffers when `result == NULL` in `clevo_acpi.c` and `clevo_wmi.c`.
+   - Initialized `event_value = 0` in `clevo_wmi_notify()` to avoid dispatching uninitialized stack data.
+   - Added `result->buffer.length > 0x0f` bounds check and fixed an ACPI buffer leak in `clevo_leds.h`.
+4. **Universal DMI Override ([`src/tuxedo_keyboard.c`](src/tuxedo_keyboard.c))**: Enabled `force_load=1` by default for OEM Clevo/Acer/Sager boards.
 
 ---
 
-##  License & Credits
+## License & Credits
 
-- Licensed under the **GNU General Public License v2.0** ([LICENSE](LICENSE)).
-- Kernel module core based on TUXEDO Computers GmbH `tuxedo-keyboard`.
-- Modern Kernel 7.3+ platform driver refactoring, direct hotkey stepping, native Qt6 control center, and multi-distro packaging maintained for the community.
+- Licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).
+- Kernel module base adapted from TUXEDO Computers GmbH [`tuxedo-keyboard`](https://github.com/tuxedocomputers/tuxedo-keyboard).

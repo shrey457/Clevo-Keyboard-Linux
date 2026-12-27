@@ -5,24 +5,60 @@ version=x.x.x
 
 set -e
 
+turn_off_backlight() {
+    for f in /sys/class/leds/*kbd_backlight*/brightness; do
+        [ -w "$f" ] && echo 0 > "$f" 2>/dev/null || true
+    done
+}
+
+unload_modules() {
+    # Unload all driver modules in reverse dependency order
+    modprobe -r tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard >/dev/null 2>&1 || true
+    for m in tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard; do
+        rmmod "$m" >/dev/null 2>&1 || true
+    done
+}
+
+remove_dkms() {
+    if command -v dkms >/dev/null 2>&1; then
+        if dkms status -m "$module" 2>/dev/null | grep -q .; then
+            dkms remove -m "$module" -v "$version" --all >/dev/null 2>&1 || true
+        fi
+        # Clean legacy tuxedo-keyboard DKMS entry if present
+        if dkms status -m tuxedo-keyboard 2>/dev/null | grep -q .; then
+            for kv in $(dkms status -m tuxedo-keyboard 2>/dev/null | awk -F'[,/ ]+' '{print $2}' | sort -u); do
+                [ -n "$kv" ] && dkms remove -m tuxedo-keyboard -v "$kv" --all >/dev/null 2>&1 || true
+            done
+        fi
+    fi
+}
+
 case "$1" in
     remove)
-        if [  "`dkms status -m $module`" ]
-       	then
-            dkms remove -m $module -v $version --all
-            # Attempt to remove module, fail silently if module is already unloaded
-            rmmod -s $module > /dev/null 2>&1 || true
-        fi
-        rm -f /etc/modprobe.d/tuxedo_keyboard.conf || true
+        # Close running GUI app if open
+        pkill -x clevo-keyboard-gui >/dev/null 2>&1 || true
+
+        # Turn off keyboard backlight LEDs and unload every kernel module
+        turn_off_backlight
+        unload_modules
+
+        # Remove DKMS modules and any stray installed .ko files
+        remove_dkms
+        for m in tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard; do
+            rm -f /lib/modules/*/updates/dkms/"${m}".ko* /lib/modules/*/extra/"${m}".ko* 2>/dev/null || true
+        done
+        depmod -a >/dev/null 2>&1 || true
+
+        # Remove autoload / modprobe / legacy files so modules cannot reload on reboot
+        rm -f /etc/modules-load.d/tuxedo.conf \
+              /etc/modprobe.d/tuxedo_keyboard.conf \
+              /etc/udev/rules.d/99-clevo-backlight.rules \
+              /usr/share/applications/clevo-keyboard-gui.desktop
     ;;
 
     upgrade|deconfigure)
-        if [  "`dkms status -m $module`" ]
-       	then
-            dkms remove -m $module -v $version --all
-            # Attempt to remove module, fail silently if module is already unloaded
-            rmmod -s $module > /dev/null 2>&1 || true
-        fi
+        remove_dkms
+        unload_modules
     ;;
 
     failed-upgrade)
@@ -34,8 +70,4 @@ case "$1" in
     ;;
 esac
 
-
-
 exit 0
-
-

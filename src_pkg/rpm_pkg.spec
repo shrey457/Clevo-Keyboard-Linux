@@ -24,8 +24,7 @@ Version:        x.x.x
 Release:        x
 License:        GPLv3+
 Group:          Hardware/Other
-BuildArch:      noarch
-Url:            https://www.tuxedocomputers.com
+Url:            https://github.com/shrey457/Clevo-Keyboard-Linux
 Source:         %{module}-%{version}.tar.bz2
 Provides:       tuxedo_keyboard = %{version}-%{release}
 Obsoletes:      tuxedo_keyboard < %{version}-%{release}
@@ -33,8 +32,11 @@ Obsoletes:      tuxedo-xp-xc-touchpad-key-fix
 Obsoletes:      tuxedo-touchpad-fix <= 1.0.1
 Obsoletes:      tuxedo-cc-wmi
 Requires:       dkms >= 1.95
+Requires:       gtk4
+BuildRequires:  gcc
+BuildRequires:  pkgconfig(gtk4)
 BuildRoot:      %{_tmppath}
-Packager:       TUXEDO Computers GmbH <tux@tuxedocomputers.com>
+Packager:       Shreyash <https://github.com/shrey457>
 
 %description
 Keyboard & keyboard backlight driver for TUXEDO notebooks
@@ -42,6 +44,9 @@ meant for DKMS framework.
 
 %prep
 %setup -n %{module}-%{version} -q
+
+%build
+gcc %{optflags} -O2 -Wall -Wextra -std=c11 clevo-keyboard-gui.c -o clevo-keyboard-gui $(pkg-config --cflags --libs gtk4) -lm
 
 %install
 rm -rf %{buildroot}
@@ -54,17 +59,21 @@ cp postinst %{buildroot}/usr/share/%{module}
 cp tuxedo_keyboard.conf %{buildroot}/usr/share/%{module}
 
 mkdir -p %{buildroot}/usr/bin
-cp clevo-keyboard-gui.py %{buildroot}/usr/bin/clevo-keyboard-gui
-chmod 755 %{buildroot}/usr/bin/clevo-keyboard-gui
+install -m 755 clevo-keyboard-gui %{buildroot}/usr/bin/clevo-keyboard-gui
+strip %{buildroot}/usr/bin/clevo-keyboard-gui 2>/dev/null || true
 
 mkdir -p %{buildroot}/usr/share/applications
-cp clevo-keyboard-gui.desktop %{buildroot}/usr/share/applications/
+install -m 644 io.github.shrey457.ClevoKeyboard.desktop %{buildroot}/usr/share/applications/
+
+mkdir -p %{buildroot}/usr/share/metainfo
+install -m 644 io.github.shrey457.ClevoKeyboard.metainfo.xml %{buildroot}/usr/share/metainfo/
 
 mkdir -p %{buildroot}/usr/share/icons/hicolor/scalable/apps
-cp clevo-keyboard.svg %{buildroot}/usr/share/icons/hicolor/scalable/apps/
+install -m 644 clevo-keyboard.svg %{buildroot}/usr/share/icons/hicolor/scalable/apps/io.github.shrey457.ClevoKeyboard.svg
+ln -sf io.github.shrey457.ClevoKeyboard.svg %{buildroot}/usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg
 
 mkdir -p %{buildroot}/usr/share/icons/hicolor/scalable/status
-cp clevo-keyboard-tray-symbolic.svg %{buildroot}/usr/share/icons/hicolor/scalable/status/
+install -m 644 clevo-keyboard-tray-symbolic.svg %{buildroot}/usr/share/icons/hicolor/scalable/status/clevo-keyboard-tray-symbolic.svg
 
 mkdir -p %{buildroot}/usr/lib/udev/rules.d
 cp 99-clevo-backlight.rules %{buildroot}/usr/lib/udev/rules.d/
@@ -90,8 +99,10 @@ rm -rf %{buildroot}
 %attr(0755,root,root) /usr/share/%{module}/postinst
 %attr(0644,root,root) /usr/share/%{module}/tuxedo_keyboard.conf
 %attr(0755,root,root) /usr/bin/clevo-keyboard-gui
-%attr(0644,root,root) /usr/share/applications/clevo-keyboard-gui.desktop
-%attr(0644,root,root) /usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg
+%attr(0644,root,root) /usr/share/applications/io.github.shrey457.ClevoKeyboard.desktop
+%attr(0644,root,root) /usr/share/metainfo/io.github.shrey457.ClevoKeyboard.metainfo.xml
+%attr(0644,root,root) /usr/share/icons/hicolor/scalable/apps/io.github.shrey457.ClevoKeyboard.svg
+/usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg
 %attr(0644,root,root) /usr/share/icons/hicolor/scalable/status/clevo-keyboard-tray-symbolic.svg
 %attr(0644,root,root) /usr/lib/udev/rules.d/99-clevo-backlight.rules
 %config(noreplace) /etc/modules-load.d/tuxedo.conf
@@ -119,7 +130,7 @@ for POSTINST in /usr/lib/dkms/common.postinst /usr/share/%{module}/postinst; do
             systemctl stop tccd 2>&1 || true
         fi
 
-        % Explicitly unload old tuxedo_cc_wmi if loaded at this point
+        # Explicitly unload old tuxedo_cc_wmi if loaded at this point
         rmmod tuxedo_cc_wmi > /dev/null 2>&1 || true
 
         echo "(Re)load modules if possible"
@@ -136,9 +147,16 @@ for POSTINST in /usr/lib/dkms/common.postinst /usr/share/%{module}/postinst; do
         modprobe clevo_acpi > /dev/null 2>&1 || true
         modprobe tuxedo_io > /dev/null 2>&1 || true
 
+        # Clean legacy desktop filename and refresh icon/desktop caches
+        rm -f /usr/share/applications/clevo-keyboard-gui.desktop
+        gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+        update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
+        udevadm control --reload-rules >/dev/null 2>&1 || true
+        udevadm trigger >/dev/null 2>&1 || true
+
         # Install default config if none exist already
         if [ ! -f "/etc/modprobe.d/tuxedo_keyboard.conf" ]; then
-            cp -f /usr/share/tuxedo-keyboard/tuxedo_keyboard.conf /etc/modprobe.d/tuxedo_keyboard.conf
+            cp -f /usr/share/%{module}/tuxedo_keyboard.conf /etc/modprobe.d/tuxedo_keyboard.conf
         fi
 
         # Restart tccd after reload if it was running
@@ -162,10 +180,35 @@ exit 1
 %preun
 echo -e
 echo -e "Uninstall of %{module} module (version %{version}-%{release}) beginning:"
-dkms remove -m %{module} -v %{version} --all --rpm_safe_upgrade
-if [ $1 != 1 ];then
-    /usr/sbin/rmmod %{module} > /dev/null 2>&1 || true
-    rm -f /etc/modprobe.d/tuxedo_keyboard.conf || true
+pkill -x clevo-keyboard-gui >/dev/null 2>&1 || true
+if [ "$1" = "0" ]; then
+    for f in /sys/class/leds/*kbd_backlight*/brightness; do
+        [ -w "$f" ] && echo 0 > "$f" 2>/dev/null || true
+    done
+fi
+modprobe -r tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard >/dev/null 2>&1 || true
+for m in tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard; do
+    rmmod "$m" >/dev/null 2>&1 || true
+done
+dkms remove -m %{module} -v %{version} --all --rpm_safe_upgrade >/dev/null 2>&1 || true
+if [ "$1" = "0" ]; then
+    for m in tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard; do
+        rm -f /lib/modules/*/updates/dkms/"${m}".ko* /lib/modules/*/extra/"${m}".ko* 2>/dev/null || true
+    done
+    depmod -a >/dev/null 2>&1 || true
+    rm -f /etc/modprobe.d/tuxedo_keyboard.conf \
+          /etc/modules-load.d/tuxedo.conf \
+          /etc/udev/rules.d/99-clevo-backlight.rules \
+          /usr/share/applications/clevo-keyboard-gui.desktop
+fi
+exit 0
+
+%postun
+if [ "$1" = "0" ]; then
+    udevadm control --reload-rules >/dev/null 2>&1 || true
+    udevadm trigger >/dev/null 2>&1 || true
+    gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+    update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
 fi
 exit 0
 

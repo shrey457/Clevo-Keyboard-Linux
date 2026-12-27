@@ -1,11 +1,13 @@
 # Prerequisites
 *.d
 
-# Object files
+# Object files & compiled binaries
 *.o
 *.ko
 *.obj
 *.elf
+/clevo-keyboard-gui
+/clevo-keyboard-ctl
 
 # Kernel Module Compile Results
 *.mod*
@@ -14,13 +16,15 @@
 modules.order
 Module.symvers
 Mkfile.old
-
 *.mk
 
+# Editor & IDE files
 .vscode/
 *.kdev4
+.cache/
+compile_commands.json
 
-# Packaging
+# Packaging build dirs (keep prebuilt releases inside dist_packages/)
 /rpm/
 /deb/clevo-keyboard-*
 /deb/tuxedo-keyboard-*
@@ -29,15 +33,5 @@ Mkfile.old
 !dist_packages/**/*.deb
 !dist_packages/**/*.rpm
 
-
-# Python & Build artifacts
-__pycache__/
-*.py[cod]
-*$py.class
-build/
-dist/
-.cache/
-*.spec.bak
-compile_commands.json
-
-
+# Personal notes
+CODE_GUIDE.md

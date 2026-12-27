@@ -2,19 +2,23 @@
 # Contributor: Clevo & TUXEDO Linux Contributors
 
 pkgname=clevo-keyboard-dkms
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
-pkgdesc="Driver and GUI for Clevo and TUXEDO RGB keyboard backlight (Kernel 7.3+ compatible)"
-arch=('any')
+pkgdesc="Driver and fast native C/GTK4 GUI for Clevo and TUXEDO RGB keyboard backlight (Kernel 7.3+)"
+arch=('x86_64' 'aarch64')
 url="https://github.com/shrey457/Clevo-Keyboard-Linux"
-license=('GPL2')
-depends=('dkms')
-optdepends=('python-pyqt6: Native Qt6 Desktop Control Center')
-makedepends=('git')
+license=('GPL3')
+depends=('dkms' 'gtk4')
+makedepends=('gcc' 'pkgconf' 'gtk4')
 provides=('clevo-keyboard' 'tuxedo-keyboard' 'tuxedo_keyboard')
 conflicts=('tuxedo-keyboard' 'tuxedo-keyboard-dkms')
 install="${pkgname}.install"
 source=("clevo-keyboard-${pkgver}.tar.gz::local")
+
+build() {
+  cd "${srcdir}"
+  gcc -O2 -Wall -Wextra -std=c11 clevo-keyboard-gui.c -o clevo-keyboard-gui $(pkg-config --cflags --libs gtk4) -lm
+}
 
 package() {
   # Install source tree for DKMS
@@ -32,32 +36,23 @@ package() {
 
   # Install udev rule
   mkdir -p "${pkgdir}/usr/lib/udev/rules.d"
-  cat << 'EOF' > "${pkgdir}/usr/lib/udev/rules.d/99-clevo-backlight.rules"
-SUBSYSTEM=="leds", KERNEL=="*kbd_backlight*", ACTION=="add", RUN+="/bin/chmod 0666 /sys%p/brightness /sys%p/multi_intensity"
-SUBSYSTEM=="platform", DRIVERS=="clevo_keyboard|tuxedo_keyboard", ACTION=="add", RUN+="/bin/chmod 0666 /sys%p/kbd_backlight_mode"
-EOF
+  install -m644 "${srcdir}/99-clevo-backlight.rules" "${pkgdir}/usr/lib/udev/rules.d/99-clevo-backlight.rules"
 
-  # Install GUI and icons
+  # Install native C/GTK4 GUI and icons
   mkdir -p "${pkgdir}/usr/bin"
-  install -m755 "${srcdir}/clevo-keyboard-gui.py" "${pkgdir}/usr/bin/clevo-keyboard-gui"
+  install -m755 "${srcdir}/clevo-keyboard-gui" "${pkgdir}/usr/bin/clevo-keyboard-gui"
 
   mkdir -p "${pkgdir}/usr/share/icons/hicolor/scalable/apps"
-  install -m644 "${srcdir}/clevo-keyboard.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg"
+  install -m644 "${srcdir}/clevo-keyboard.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.github.shrey457.ClevoKeyboard.svg"
+  ln -sf io.github.shrey457.ClevoKeyboard.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg"
 
   mkdir -p "${pkgdir}/usr/share/icons/hicolor/scalable/status"
   install -m644 "${srcdir}/clevo-keyboard-tray-symbolic.svg" "${pkgdir}/usr/share/icons/hicolor/scalable/status/clevo-keyboard-tray-symbolic.svg"
 
   mkdir -p "${pkgdir}/usr/share/applications"
-  cat << 'EOF' > "${pkgdir}/usr/share/applications/clevo-keyboard-gui.desktop"
-[Desktop Entry]
-Name=Clevo Keyboard Backlight
-GenericName=Keyboard Lighting Control
-Comment=Configure keyboard backlight and 15 standard colors
-Exec=/usr/bin/clevo-keyboard-gui
-Icon=clevo-keyboard
-Terminal=false
-Type=Application
-Categories=Settings;HardwareSettings;Utility;Qt;
-Keywords=clevo;tuxedo;keyboard;backlight;rgb;lighting;
-EOF
+  install -m644 "${srcdir}/io.github.shrey457.ClevoKeyboard.desktop" "${pkgdir}/usr/share/applications/io.github.shrey457.ClevoKeyboard.desktop"
+  sed -i 's|^Exec=clevo-keyboard-gui$|Exec=/usr/bin/clevo-keyboard-gui|' "${pkgdir}/usr/share/applications/io.github.shrey457.ClevoKeyboard.desktop"
+
+  mkdir -p "${pkgdir}/usr/share/metainfo"
+  install -m644 "${srcdir}/io.github.shrey457.ClevoKeyboard.metainfo.xml" "${pkgdir}/usr/share/metainfo/io.github.shrey457.ClevoKeyboard.metainfo.xml"
 }

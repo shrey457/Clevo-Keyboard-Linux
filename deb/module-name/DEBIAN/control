@@ -2,14 +2,13 @@ Package: module-name
 Version: x.x.x
 Section: admin
 Priority: optional
-Depends: dkms (>= 1.95)
-Recommends: python3-pyqt6
+Depends: dkms (>= 1.95), libgtk-4-1
 Conflicts: tuxedo-keyboard-dkms (<= 2.0.0), tuxedo-wmi-dkms (<= 1.5.1), tuxedo-xp-xc-touchpad-key-fix, tuxedo-touchpad-fix (<= 1.0.8), tuxedo-xp-xc-airplane-mode-fix (<= 0.6), tuxedo-cc-wmi
 Replaces: tuxedo-keyboard-dkms (<= 2.0.0), tuxedo-wmi-dkms (<= 1.5.1), tuxedo-xp-xc-touchpad-key-fix, tuxedo-touchpad-fix (<= 1.0.8), tuxedo-xp-xc-airplane-mode-fix (<= 0.6), tuxedo-cc-wmi
-Maintainer: TUXEDO Computers GmbH <tux@tuxedocomputers.com>
-Homepage: https://www.tuxedocomputers.com
-Architecture: all
-Description: Keyboard driver & control GUI for Clevo and TUXEDO notebooks
- Keyboard, keyboard backlight driver, and native control GUI for Clevo
- and TUXEDO laptops. Meant for the DKMS framework.
-
+Maintainer: Shreyash <https://github.com/shrey457>
+Homepage: https://github.com/shrey457/Clevo-Keyboard-Linux
+Architecture: amd64
+Description: Keyboard driver & native C GUI for Clevo and TUXEDO notebooks
+ Keyboard, keyboard backlight driver, and lightweight native C11/GTK4
+ control GUI for Clevo and TUXEDO laptops (GNOME, KDE, Cinnamon, XFCE).
+ Meant for the DKMS framework.

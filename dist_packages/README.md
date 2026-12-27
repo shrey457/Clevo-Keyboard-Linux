@@ -1,23 +1,20 @@
-# Clevo Keyboard Driver & GUI Packages (v1.0.0)
+# Clevo Keyboard Driver & GUI Packages (v1.1.0)
 
-Pre-built packages and binaries supporting Linux Kernel 7.3+, GNOME, KDE Plasma, XFCE, and other desktop environments.
+Pre-built native packages and binaries supporting Linux Kernel 7.3+ across **GNOME, KDE Plasma, Cinnamon, XFCE, MATE, LXQt, Sway, and Hyprland** (Wayland & X11).
 
-## 📦 Available Packages
+## Available Packages
 
-| Distribution / Target | Package Location | Installation Command |
+| Distribution / Target | Package | Install Command |
 |---|---|---|
-| **Ubuntu / Debian / Pop!_OS / Mint** | `dist_packages/deb/clevo-keyboard-1.0.0.deb` | `sudo apt install ./dist_packages/deb/clevo-keyboard-1.0.0.deb` |
-| **Fedora / RHEL / CentOS** | `dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm` | `sudo dnf install ./dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm` |
-| **openSUSE** | `dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm` | `sudo zypper install ./dist_packages/rpm/clevo-keyboard-1.0.0-1.noarch.rpm` |
+| **Ubuntu / Debian / Pop!_OS / Mint** | `dist_packages/deb/clevo-keyboard-1.1.0.deb` | `sudo apt install ./dist_packages/deb/clevo-keyboard-1.1.0.deb` |
+| **Fedora / RHEL / CentOS** | `dist_packages/rpm/clevo-keyboard-1.1.0-1.x86_64.rpm` | `sudo dnf install ./dist_packages/rpm/clevo-keyboard-1.1.0-1.x86_64.rpm` |
+| **openSUSE** | `dist_packages/rpm/clevo-keyboard-1.1.0-1.x86_64.rpm` | `sudo zypper install ./dist_packages/rpm/clevo-keyboard-1.1.0-1.x86_64.rpm` |
 | **Arch Linux / Manjaro** | `dist_packages/arch/PKGBUILD` | `cd dist_packages/arch && makepkg -si` |
-| **Any Linux Distro (Universal Binary)** | `dist_packages/standalone/clevo-keyboard-gui` | `./dist_packages/standalone/clevo-keyboard-gui` |
+| **Universal Native Binary (`x86_64`)** | `dist_packages/standalone/clevo-keyboard-gui` | `./dist_packages/standalone/clevo-keyboard-gui` |
 
----
-
-## 🎨 Features
-- **15 Authentic Clevo Colors**: Blue, Red, Magenta, Green, Cyan, Yellow, White, Orange, Sky Blue, Lime, Pink, Aqua Mint, Amber Gold, Violet, Crimson.
-- **Strict Hardware Safety**: Strictly adheres to OEM hardware modes (Mode 0 static lighting & brightness control). No experimental registers, firmware writes, or unsupported breathe modes.
-- **Native Desktop Adaptive UI**: Built with pure Qt6 system styling. Automatically adapts to dark and light palettes across KDE Plasma (Breeze), GNOME (Adwaita/Yaru), and XFCE.
-- **Monochrome Symbolic Tray Icon**: Follows FreeDesktop specifications, automatically adapting to dark and light panels.
-- **Lightweight**: Zero idle background threads, instant launch, 0% CPU footprint.
-- **Command Line Interface (CLI)**: Full support for scripting and keyboard shortcut keybindings (`--color`, `--brightness`, `--off`, `--on`, `--status`).
+## Highlights
+- **Pure C11 + GTK4 (~51 KB stripped binary)** — zero Python, zero PyQt6, zero Libadwaita.
+- **Cross-DE Dark/Light Theme Support** — detects system color scheme via XDG Desktop Portal.
+- **15 Authentic Clevo OEM Colors + `#RRGGBB` CLI Support** — strict Mode `0` static lighting & brightness control.
+- **Clean Uninstallation** — turns off backlight LEDs, unloads all 5 kernel modules, removes DKMS entries/configs/udev rules, and refreshes icon/desktop caches.
+- **Zero-GUI CLI Fast Path** — `--status`, `--color`, `--brightness`, `--on`, `--off` run directly via POSIX sysfs I/O without starting GTK.

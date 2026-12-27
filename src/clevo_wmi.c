@@ -49,6 +49,8 @@ static int clevo_wmi_evaluate(u32 wmi_method_id, u32 wmi_arg, union acpi_object 
 	else {
 		if (!IS_ERR_OR_NULL(result)) {
 			*result = acpi_result;
+		} else {
+			ACPI_FREE(acpi_result);
 		}
 	}
 
@@ -124,7 +126,7 @@ static void clevo_wmi_remove(struct wmi_device *wdev)
 
 static void clevo_wmi_notify(struct wmi_device *wdev, union acpi_object *dummy)
 {
-	u32 event_value;
+	u32 event_value = 0;
 	union acpi_object *out_obj;
 	int status;
 
@@ -138,7 +140,7 @@ static void clevo_wmi_notify(struct wmi_device *wdev, union acpi_object *dummy)
 		ACPI_FREE(out_obj);
 	}
 	pr_debug("clevo_wmi notify\n");
-	if (!IS_ERR_OR_NULL(clevo_wmi_interface.event_callb)) {
+	if (event_value != 0 && !IS_ERR_OR_NULL(clevo_wmi_interface.event_callb)) {
 		// Execute registered callback
 		clevo_wmi_interface.event_callb(event_value);
 	}

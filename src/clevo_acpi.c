@@ -80,6 +80,8 @@ static int clevo_acpi_evaluate(struct acpi_device *device, u8 cmd, u32 arg, unio
 	else {
 		if (!IS_ERR_OR_NULL(result)) {
 			*result = out_obj;
+		} else {
+			ACPI_FREE(out_obj);
 		}
 	}
 

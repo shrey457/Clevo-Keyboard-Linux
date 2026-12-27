@@ -1,12 +1,22 @@
 post_install() {
-  dkms install -m clevo-keyboard -v 1.0.0
+  rm -f /usr/share/applications/clevo-keyboard-gui.desktop
+  gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+  update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
+  dkms install -m clevo-keyboard -v 1.1.0 || true
   udevadm control --reload-rules >/dev/null 2>&1 || true
   udevadm trigger >/dev/null 2>&1 || true
-  gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+  modprobe -r tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard >/dev/null 2>&1 || true
+  modprobe tuxedo_keyboard force_load=1 >/dev/null 2>&1 || true
+  modprobe clevo_acpi >/dev/null 2>&1 || true
+  modprobe clevo_wmi >/dev/null 2>&1 || true
+  modprobe tuxedo_io >/dev/null 2>&1 || true
+  modprobe uniwill_wmi >/dev/null 2>&1 || true
 }
 
 pre_upgrade() {
-  pre_remove "$2"
+  dkms remove -m clevo-keyboard -v 1.0.0 --all >/dev/null 2>&1 || true
+  dkms remove -m clevo-keyboard -v 1.1.0 --all >/dev/null 2>&1 || true
+  modprobe -r tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard >/dev/null 2>&1 || true
 }
 
 post_upgrade() {
@@ -14,5 +24,24 @@ post_upgrade() {
 }
 
 pre_remove() {
-  dkms remove -m clevo-keyboard -v 1.0.0 --all >/dev/null 2>&1 || true
+  pkill -x clevo-keyboard-gui >/dev/null 2>&1 || true
+  for f in /sys/class/leds/*kbd_backlight*/brightness; do
+    [ -w "$f" ] && echo 0 > "$f" 2>/dev/null || true
+  done
+  modprobe -r tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard >/dev/null 2>&1 || true
+  for m in tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard; do
+    rmmod "$m" >/dev/null 2>&1 || true
+  done
+  dkms remove -m clevo-keyboard -v 1.1.0 --all >/dev/null 2>&1 || true
+  for m in tuxedo_io uniwill_wmi clevo_wmi clevo_acpi tuxedo_keyboard; do
+    rm -f /lib/modules/*/updates/dkms/"${m}".ko* /lib/modules/*/extra/"${m}".ko* 2>/dev/null || true
+  done
+  depmod -a >/dev/null 2>&1 || true
+}
+
+post_remove() {
+  udevadm control --reload-rules >/dev/null 2>&1 || true
+  udevadm trigger >/dev/null 2>&1 || true
+  gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+  update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
 }

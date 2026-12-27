@@ -1,0 +1,37 @@
+#!/bin/sh
+
+module=module-name
+version=x.x.x
+
+set -e
+
+case "$1" in
+    remove|purge)
+        rm -rf "/usr/src/${module}-${version}" "/var/lib/dkms/${module}" 2>/dev/null || true
+        udevadm control --reload-rules >/dev/null 2>&1 || true
+        udevadm trigger >/dev/null 2>&1 || true
+        depmod -a >/dev/null 2>&1 || true
+        gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+        update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
+        if [ "$1" = "purge" ]; then
+            rm -f /etc/modules-load.d/tuxedo.conf \
+                  /etc/modprobe.d/tuxedo_keyboard.conf \
+                  /etc/udev/rules.d/99-clevo-backlight.rules \
+                  /usr/share/applications/clevo-keyboard-gui.desktop \
+                  /usr/share/applications/io.github.shrey457.ClevoKeyboard.desktop \
+                  /usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg \
+                  /usr/share/icons/hicolor/scalable/apps/io.github.shrey457.ClevoKeyboard.svg \
+                  /usr/share/icons/hicolor/scalable/status/clevo-keyboard-tray-symbolic.svg
+        fi
+    ;;
+
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+    ;;
+
+    *)
+        echo "postrm called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

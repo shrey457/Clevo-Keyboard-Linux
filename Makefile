@@ -34,6 +34,18 @@ clean:
 install:
 	make -C $(KDIR) M=$(PWD) modules_install
 
+CC ?= gcc
+DEB_ARCH := $(shell dpkg --print-architecture 2>/dev/null || echo amd64)
+
+gui: clevo-keyboard-gui.c
+	$(CC) -O2 -Wall -Wextra -std=c11 clevo-keyboard-gui.c -o clevo-keyboard-gui $$(pkg-config --cflags --libs gtk4) -lm
+
+gui-cli: clevo-keyboard-gui.c
+	$(CC) -O2 -Wall -Wextra -std=c11 -DCLI_ONLY clevo-keyboard-gui.c -o clevo-keyboard-ctl
+
+gui-clean:
+	rm -f clevo-keyboard-gui clevo-keyboard-ctl
+
 # Package version and name from dkms.conf
 VER := $(shell sed -n 's/^PACKAGE_VERSION=\([^\n]*\)/\1/p' dkms.conf 2>&1 /dev/null)
 MODULE_NAME := $(shell sed -n 's/^PACKAGE_NAME=\([^\n]*\)/\1/p' dkms.conf 2>&1 /dev/null)
@@ -60,7 +72,9 @@ DEB_PACKAGE_CTRL := $(DEB_PACKAGE_BASE)/DEBIAN
 package: package-deb package-rpm
 package-clean: package-deb-clean package-rpm-clean
 
-package-deb:
+package-deb: gui
+	# Clean stray kernel build artifacts so /usr/src stays pure source
+	$(MAKE) clean >/dev/null 2>&1 || true
 	# Create/complete folder structure according to current version
 	rm -rf $(DEB_PACKAGE_BASE) || true
 	cp -rf deb/module-name $(DEB_PACKAGE_BASE)
@@ -70,6 +84,7 @@ package-deb:
 	mkdir -p $(DEB_PACKAGE_BASE)/usr/share/$(MODULE_NAME) || true
 	mkdir -p $(DEB_PACKAGE_BASE)/usr/bin || true
 	mkdir -p $(DEB_PACKAGE_BASE)/usr/share/applications || true
+	mkdir -p $(DEB_PACKAGE_BASE)/usr/share/metainfo || true
 	mkdir -p $(DEB_PACKAGE_BASE)/usr/share/icons/hicolor/scalable/apps || true
 	mkdir -p $(DEB_PACKAGE_BASE)/usr/share/icons/hicolor/scalable/status || true
 	mkdir -p $(DEB_PACKAGE_BASE)/lib/udev/rules.d || true
@@ -79,24 +94,31 @@ package-deb:
 	# Replace name/version numbers in control/script files
 	sed -i 's/^Version:[^\n]*/Version: $(VER)/g' $(DEB_PACKAGE_CTRL)/control
 	sed -i 's/^Package:[^\n]*/Package: $(MODULE_NAME)/g' $(DEB_PACKAGE_CTRL)/control
+	sed -i 's/^Architecture:[^\n]*/Architecture: $(DEB_ARCH)/g' $(DEB_PACKAGE_CTRL)/control
 	sed -i 's/^version=[^\n]*/version=$(VER)/g' $(DEB_PACKAGE_CTRL)/postinst
 	sed -i 's/^module=[^\n]*/module=$(MODULE_NAME)/g' $(DEB_PACKAGE_CTRL)/postinst
 	sed -i 's/^version=[^\n]*/version=$(VER)/g' $(DEB_PACKAGE_CTRL)/prerm
 	sed -i 's/^module=[^\n]*/module=$(MODULE_NAME)/g' $(DEB_PACKAGE_CTRL)/prerm
-	# Copy source
+	sed -i 's/^version=[^\n]*/version=$(VER)/g' $(DEB_PACKAGE_CTRL)/postrm
+	sed -i 's/^module=[^\n]*/module=$(MODULE_NAME)/g' $(DEB_PACKAGE_CTRL)/postrm
+	# Copy source (exclude compiled .o/.ko/.cmd/.mod artifacts)
 	cp -rf dkms.conf $(DEB_PACKAGE_SRC)
 	cp -rf Makefile $(DEB_PACKAGE_SRC)
 	cp -rf src $(DEB_PACKAGE_SRC)
+	find $(DEB_PACKAGE_SRC)/src -type f \( -name '*.o' -o -name '*.ko' -o -name '*.mod' -o -name '*.mod.c' -o -name '.*.cmd' \) -delete
 	cp -rf src_pkg/dkms_postinst $(DEB_PACKAGE_BASE)/usr/share/$(MODULE_NAME)/postinst
 	cp -rf tuxedo_keyboard.conf $(DEB_PACKAGE_BASE)/usr/share/$(MODULE_NAME)/tuxedo_keyboard.conf
-	# Copy GUI, desktop launcher, icons, udev rules and configurations
-	cp -rf clevo-keyboard-gui.py $(DEB_PACKAGE_BASE)/usr/bin/clevo-keyboard-gui
+	# Copy native C/GTK4 binary, desktop launcher, icons, udev rules and configurations
+	cp -f clevo-keyboard-gui $(DEB_PACKAGE_BASE)/usr/bin/clevo-keyboard-gui
+	strip $(DEB_PACKAGE_BASE)/usr/bin/clevo-keyboard-gui 2>/dev/null || true
 	chmod 755 $(DEB_PACKAGE_BASE)/usr/bin/clevo-keyboard-gui
-	cp -rf clevo-keyboard.svg $(DEB_PACKAGE_BASE)/usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg
-	cp -rf clevo-keyboard-tray-symbolic.svg $(DEB_PACKAGE_BASE)/usr/share/icons/hicolor/scalable/status/clevo-keyboard-tray-symbolic.svg
-	cp -rf clevo-keyboard-gui.desktop $(DEB_PACKAGE_BASE)/usr/share/applications/clevo-keyboard-gui.desktop
-	cp -rf 99-clevo-backlight.rules $(DEB_PACKAGE_BASE)/lib/udev/rules.d/99-clevo-backlight.rules
-	cp -rf tuxedo_keyboard.conf $(DEB_PACKAGE_BASE)/etc/modprobe.d/tuxedo_keyboard.conf
+	cp -f clevo-keyboard.svg $(DEB_PACKAGE_BASE)/usr/share/icons/hicolor/scalable/apps/io.github.shrey457.ClevoKeyboard.svg
+	ln -sf io.github.shrey457.ClevoKeyboard.svg $(DEB_PACKAGE_BASE)/usr/share/icons/hicolor/scalable/apps/clevo-keyboard.svg
+	cp -f clevo-keyboard-tray-symbolic.svg $(DEB_PACKAGE_BASE)/usr/share/icons/hicolor/scalable/status/clevo-keyboard-tray-symbolic.svg
+	cp -f io.github.shrey457.ClevoKeyboard.desktop $(DEB_PACKAGE_BASE)/usr/share/applications/io.github.shrey457.ClevoKeyboard.desktop
+	cp -f io.github.shrey457.ClevoKeyboard.metainfo.xml $(DEB_PACKAGE_BASE)/usr/share/metainfo/io.github.shrey457.ClevoKeyboard.metainfo.xml
+	cp -f 99-clevo-backlight.rules $(DEB_PACKAGE_BASE)/lib/udev/rules.d/99-clevo-backlight.rules
+	cp -f tuxedo_keyboard.conf $(DEB_PACKAGE_BASE)/etc/modprobe.d/tuxedo_keyboard.conf
 	printf "clevo_acpi\nclevo_wmi\ntuxedo_keyboard\ntuxedo_io\nuniwill_wmi\n" > $(DEB_PACKAGE_BASE)/etc/modules-load.d/tuxedo.conf
 	# Make sure files and folders have acceptable permissions
 	chmod -R 755 $(DEB_PACKAGE_CTRL)
@@ -107,7 +129,7 @@ package-deb:
 	chmod 755 $(DEB_PACKAGE_BASE)/usr/share/$(MODULE_NAME)/postinst
 	chmod 644 $(DEB_PACKAGE_BASE)/usr/share/$(MODULE_NAME)/tuxedo_keyboard.conf
 	
-	gunzip $(DEB_PACKAGE_BASE)/usr/share/doc/$(MODULE_NAME)/changelog.gz
+	gunzip -f $(DEB_PACKAGE_BASE)/usr/share/doc/$(MODULE_NAME)/changelog.gz
 	gzip -n9 $(DEB_PACKAGE_BASE)/usr/share/doc/$(MODULE_NAME)/changelog
 
 	# Make deb package
@@ -142,37 +164,43 @@ package-rpm:
 	cp -rf LICENSE $(RPM_PACKAGE_SRC)
 	cp -rf src_pkg/dkms_postinst $(RPM_PACKAGE_SRC)/postinst
 	cp -rf tuxedo_keyboard.conf $(RPM_PACKAGE_SRC)
-	cp -rf clevo-keyboard-gui.py $(RPM_PACKAGE_SRC)
+	cp -rf clevo-keyboard-gui.c $(RPM_PACKAGE_SRC)
 	cp -rf clevo-keyboard.svg $(RPM_PACKAGE_SRC)
 	cp -rf clevo-keyboard-tray-symbolic.svg $(RPM_PACKAGE_SRC)
-	cp -rf clevo-keyboard-gui.desktop $(RPM_PACKAGE_SRC)
+	cp -rf io.github.shrey457.ClevoKeyboard.desktop $(RPM_PACKAGE_SRC)
+	cp -rf io.github.shrey457.ClevoKeyboard.metainfo.xml $(RPM_PACKAGE_SRC)
 	cp -rf 99-clevo-backlight.rules $(RPM_PACKAGE_SRC)
+	find $(RPM_PACKAGE_SRC)/src -type f \( -name '*.o' -o -name '*.ko' -o -name '*.mod' -o -name '*.mod.c' -o -name '.*.cmd' \) -delete
 	# Compress/package source
 	cd rpm/SOURCES && tar cjvf $(RPM_PACKAGE_NAME).tar.bz2 $(RPM_PACKAGE_NAME)
 	# Make rpm package
 	mkdir -p `pwd`/rpm/BUILD `pwd`/rpm/BUILDROOT `pwd`/rpm/RPMS `pwd`/rpm/SRPMS `pwd`/rpm/rpmdb `pwd`/rpm/bin
 	printf '#!/bin/sh\ntar -xf "$$2"\n' > `pwd`/rpm/bin/rpmuncompress && chmod +x `pwd`/rpm/bin/rpmuncompress
-	rpmbuild -bb --define "_topdir `pwd`/rpm" --define "_dbpath `pwd`/rpm/rpmdb" --define "__rpmuncompress `pwd`/rpm/bin/rpmuncompress" $(RPM_SPEC)
+	rpmbuild -bb --nodeps --define "_topdir `pwd`/rpm" --define "_tmppath /tmp" --define "_dbpath `pwd`/rpm/rpmdb" --define "debug_package %{nil}" --define "__rpmuncompress `pwd`/rpm/bin/rpmuncompress" $(RPM_SPEC)
 	# Copy built package
-	cp rpm/RPMS/noarch/*.rpm .
+	cp rpm/RPMS/*/*.rpm .
 
 package-rpm-clean:
 	rm -rf rpm > /dev/null 2>&1 || true
 	rm *.rpm > /dev/null 2>&1 || true
 
-standalone-binary:
-	pyinstaller --clean clevo-keyboard-gui.spec
+standalone-binary: gui
 	mkdir -p dist_packages/standalone
-	cp -f dist/clevo-keyboard-gui dist_packages/standalone/clevo-keyboard-gui
+	cp -f clevo-keyboard-gui dist_packages/standalone/clevo-keyboard-gui
+	strip dist_packages/standalone/clevo-keyboard-gui 2>/dev/null || true
 	chmod +x dist_packages/standalone/clevo-keyboard-gui
+	cp -f clevo-keyboard.svg dist_packages/standalone/io.github.shrey457.ClevoKeyboard.svg
 	cp -f clevo-keyboard.svg dist_packages/standalone/clevo-keyboard.svg
 	cp -f clevo-keyboard-tray-symbolic.svg dist_packages/standalone/clevo-keyboard-tray-symbolic.svg
-	cp -f clevo-keyboard-gui.desktop dist_packages/standalone/clevo-keyboard-gui.desktop
+	cp -f io.github.shrey457.ClevoKeyboard.desktop dist_packages/standalone/io.github.shrey457.ClevoKeyboard.desktop
+	rm -f dist_packages/standalone/clevo-keyboard-gui.desktop
 
 dist: package-deb package-rpm standalone-binary
-	mkdir -p dist_packages/deb dist_packages/rpm
+	mkdir -p dist_packages/deb dist_packages/rpm dist_packages/arch
+	rm -f dist_packages/deb/*.deb dist_packages/rpm/*.rpm
 	cp -f *.deb dist_packages/deb/
 	cp -f *.rpm dist_packages/rpm/
+	cp -f arch/PKGBUILD arch/clevo-keyboard-dkms.install dist_packages/arch/
 	@echo "[*] All distribution packages ready in dist_packages/"
 
 package-all: dist

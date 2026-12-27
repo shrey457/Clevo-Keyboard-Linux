@@ -302,9 +302,11 @@ int clevo_leds_init(struct platform_device *dev)
 	for (i = 0; i < 3; ++i) {
 		status = clevo_evaluate_method2(CLEVO_CMD_GET_SPECS, 0, &result);
 		if (!status) {
-			if (result->type == ACPI_TYPE_BUFFER) {
+			if (result->type == ACPI_TYPE_BUFFER && result->buffer.length > 0x0f) {
 				pr_debug("CLEVO_CMD_GET_SPECS result->buffer.pointer[0x0f]: 0x%02x\n", result->buffer.pointer[0x0f]);
 				clevo_kb_backlight_type = result->buffer.pointer[0x0f];
+				ACPI_FREE(result);
+				result = NULL;
 				if (clevo_kb_backlight_type) {
 					status = clevo_evaluate_method(CLEVO_CMD_GET_BIOS_FEATURES_2, 0, &result_fallback);
 					if (!status) {
@@ -322,9 +324,10 @@ int clevo_leds_init(struct platform_device *dev)
 			}
 			else {
 				pr_err("CLEVO_CMD_GET_SPECS does not exist on this device or return value has wrong type, trying CLEVO_CMD_GET_BIOS_FEATURES\n");
+				ACPI_FREE(result);
+				result = NULL;
 				status = -EINVAL;
 			}
-			ACPI_FREE(result);
 		}
 		else {
 			pr_notice("CLEVO_CMD_GET_SPECS does not exist on this device or failed, trying CLEVO_CMD_GET_BIOS_FEATURES_1\n");
