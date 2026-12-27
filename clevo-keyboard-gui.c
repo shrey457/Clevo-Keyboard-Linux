@@ -1318,6 +1318,11 @@ int main(int argc, char **argv) {
     AppState st;
     memset(&st, 0, sizeof(st));
 
+    /* Avoid loading Vulkan/LLVM/NVIDIA/Intel GPU shader stacks (~130+ MB RSS)
+       for a simple backlight utility; also keeps hybrid dGPU asleep.
+       Users can still override by setting GSK_RENDERER explicitly. */
+    setenv("GSK_RENDERER", "cairo", 0);
+
     GtkApplication *app = gtk_application_new(APP_ID, G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), &st);
     int status = g_application_run(G_APPLICATION(app), argc, argv);
